@@ -1,0 +1,96 @@
+services:
+  postgres-lancamentos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lancamentos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lancamentos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-consolidado:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: consolidado
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d consolidado"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  svc-lancamentos:
+    build:
+      context: ./services/lancamentos
+    environment:
+      APP_STORAGE_MODE: postgres
+      APP_BROKER_MODE: rabbitmq
+      APP_DB_DSN: postgresql://postgres:postgres@postgres-lancamentos:5432/lancamentos
+      APP_BROKER_URL: amqp://guest:guest@rabbitmq:5672/%2F
+      APP_BROKER_QUEUE: lancamentos.registrados
+      APP_JWT_SECRET: dev-secret-teste-banco-c4-para-mvp-com-32-bytes
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres-lancamentos:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  svc-consolidado:
+    build:
+      context: ./services/consolidado
+    environment:
+      APP_STORAGE_MODE: postgres
+      APP_BROKER_MODE: rabbitmq
+      APP_DB_DSN: postgresql://postgres:postgres@postgres-consolidado:5432/consolidado
+      APP_BROKER_URL: amqp://guest:guest@rabbitmq:5672/%2F
+      APP_BROKER_QUEUE: lancamentos.registrados
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres-consolidado:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10

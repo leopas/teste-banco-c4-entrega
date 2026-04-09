@@ -1,0 +1,14 @@
+{
+  "name": "teste-banco-c4-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test tests/smoke-backend.spec.ts",
+    "test:ui-smoke": "playwright test tests/smoke-ui.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.1"
+  }
+}

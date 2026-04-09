@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LancamentoRegistrado",
+  "type": "object",
+  "required": [
+    "id",
+    "business_date",
+    "tipo_lancamento_id",
+    "natureza",
+    "valor",
+    "descricao",
+    "filial_id",
+    "usuario_id",
+    "status",
+    "idempotency_key",
+    "correlation_id",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "business_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "tipo_lancamento_id": {
+      "type": "string"
+    },
+    "natureza": {
+      "type": "string",
+      "enum": ["DEBITO", "CREDITO"]
+    },
+    "valor": {
+      "type": "string"
+    },
+    "descricao": {
+      "type": "string"
+    },
+    "filial_id": {
+      "type": "string"
+    },
+    "usuario_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["REGISTRADO", "PROCESSADO", "FALHA_PROCESSAMENTO"]
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}
