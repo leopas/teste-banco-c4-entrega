@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "MVP Carga"
+    orgId: 1
+    folder: "Carga"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

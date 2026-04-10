@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+
+  - job_name: svc-lancamentos
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["svc-lancamentos:8000"]
+
+  - job_name: svc-consolidado
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["svc-consolidado:8001"]
+
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq-exporter:9419"]
+
+  - job_name: postgres-lancamentos
+    static_configs:
+      - targets: ["postgres-exporter-lancamentos:9187"]
+
+  - job_name: postgres-consolidado
+    static_configs:
+      - targets: ["postgres-exporter-consolidado:9187"]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
