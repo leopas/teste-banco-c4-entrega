@@ -4,7 +4,9 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, Request, status
+from fastapi import Response
 from pydantic import BaseModel, Field
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.api.dependencies import ServiceContainer
 from app.domain.models import LancamentoRegistrado, Natureza
@@ -107,13 +109,5 @@ def listar_consolidado_por_filial(
 
 
 @router.get("/metrics")
-def metrics(
-    container: ServiceContainer = Depends(get_container),
-) -> dict[str, int]:
-    snapshot = container.metrics.snapshot()
-    return {
-        "eventos_processados": snapshot.eventos_processados,
-        "eventos_duplicados": snapshot.eventos_duplicados,
-        "cache_hits": snapshot.cache_hits,
-        "cache_misses": snapshot.cache_misses,
-    }
+def metrics() -> Response:
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)

@@ -1,5 +1,6 @@
 import json
 import logging
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -14,6 +15,10 @@ from app.api.dependencies import (
 )
 from app.api.routes.consolidado import router as consolidado_router
 from app.api.routes.health import router as health_router
+from app.observability import (
+    consolidado_http_request_duration_seconds,
+    consolidado_http_requests_total,
+)
 
 logger = logging.getLogger("svc-consolidado")
 logging.basicConfig(level=logging.INFO)
@@ -23,7 +28,19 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         correlation_id = request.headers.get("x-correlation-id", str(uuid4()))
         request.state.correlation_id = correlation_id
+        route = request.url.path
+        timer = perf_counter()
         response = await call_next(request)
+        elapsed = perf_counter() - timer
+        consolidado_http_requests_total.labels(
+            method=request.method,
+            route=route,
+            status_code=str(response.status_code),
+        ).inc()
+        consolidado_http_request_duration_seconds.labels(
+            method=request.method,
+            route=route,
+        ).observe(elapsed)
         response.headers["X-Correlation-Id"] = correlation_id
         logger.info(
             json.dumps(

@@ -28,6 +28,11 @@ from app.domain.ports import (
     TipoLancamentoRepositoryPort,
     UsuarioRepositoryPort,
 )
+from app.observability import (
+    lancamentos_event_publish_failures_total,
+    lancamentos_persist_failures_total,
+    lancamentos_registrados_total,
+)
 
 EVENT_NAME = "LancamentoRegistrado"
 
@@ -128,7 +133,11 @@ class RegistrarLancamentoUseCase:
             correlation_id=command.correlation_id or str(uuid4()),
             created_at=created_at,
         )
-        self._lancamento_repository.add(lancamento)
+        try:
+            self._lancamento_repository.add(lancamento)
+        except Exception:
+            lancamentos_persist_failures_total.inc()
+            raise
 
         self._auditoria_repository.add(
             AuditoriaLancamento(
@@ -164,6 +173,9 @@ class RegistrarLancamentoUseCase:
             self._publisher.publish(EVENT_NAME, event)
         except Exception:
             event_published = False
+            lancamentos_event_publish_failures_total.inc()
+
+        lancamentos_registrados_total.inc()
 
         return RegistrarLancamentoResult(
             lancamento=lancamento,

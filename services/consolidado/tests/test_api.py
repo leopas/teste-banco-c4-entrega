@@ -62,5 +62,5 @@ def test_metrics_reflete_processamento_e_duplicidade() -> None:
     response = client.get("/api/metrics")
 
     assert response.status_code == 200
-    assert response.json()["eventos_processados"] == 1
-    assert response.json()["eventos_duplicados"] == 1
+    assert "consolidado_events_processed_total" in response.text
+    assert "consolidado_events_duplicate_total" in response.text

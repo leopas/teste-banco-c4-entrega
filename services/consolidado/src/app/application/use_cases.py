@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import perf_counter
 
 from app.domain.models import (
     ConsolidadoDiario,
@@ -14,6 +15,14 @@ from app.domain.ports import (
     ConsultaConsolidado,
     MetricsPort,
     ProcessedEventRepositoryPort,
+)
+from app.observability import (
+    consolidado_backlog_estimated,
+    consolidado_cache_hits_total,
+    consolidado_cache_misses_total,
+    consolidado_event_processing_duration_seconds,
+    consolidado_events_duplicate_total,
+    consolidado_events_processed_total,
 )
 
 
@@ -43,8 +52,11 @@ class ProcessarLancamentoRegistradoUseCase:
         self._metrics = metrics
 
     def execute(self, event: LancamentoRegistrado) -> ProcessarEventoResult:
+        timer = perf_counter()
         if self._processed_event_repository.has(event.id):
             self._metrics.increment_duplicate()
+            consolidado_events_duplicate_total.inc()
+            consolidado_backlog_estimated.set(0)
             geral = self._obter_ou_criar(event.business_date, None)
             filial = self._obter_ou_criar(event.business_date, event.filial_id)
             return ProcessarEventoResult(processed=False, geral=geral, filial=filial)
@@ -56,6 +68,9 @@ class ProcessarLancamentoRegistradoUseCase:
         self._processed_event_repository.add(event.id)
         self._cache.invalidate_prefix(event.business_date.isoformat())
         self._metrics.increment_processed()
+        consolidado_events_processed_total.inc()
+        consolidado_event_processing_duration_seconds.observe(perf_counter() - timer)
+        consolidado_backlog_estimated.set(0)
         return ProcessarEventoResult(processed=True, geral=geral, filial=filial)
 
     def _obter_ou_criar(self, business_date, filial_id):
@@ -81,9 +96,11 @@ class ConsultarConsolidadoUseCase:
         cached = self._cache.get(key)
         if cached is not None:
             self._metrics.increment_cache_hit()
+            consolidado_cache_hits_total.inc()
             return cached
 
         self._metrics.increment_cache_miss()
+        consolidado_cache_misses_total.inc()
         consolidado = self._consolidado_repository.get(query.business_date, query.filial_id)
         if consolidado is None:
             consolidado = consolidado_vazio(

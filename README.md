@@ -91,6 +91,7 @@ Indice executivo para avaliacao rapida:
 - Arquitetura alvo (MVP): [docs/ARQUITETURA-ALVO-MVP.md](docs/ARQUITETURA-ALVO-MVP.md)
 - Arquitetura de transicao: [docs/ARQUITETURA-DE-TRANSICAO.md](docs/ARQUITETURA-DE-TRANSICAO.md)
 - Diagramas rastreaveis: [docs/DIAGRAMAS-RASTREAVEIS.md](docs/DIAGRAMAS-RASTREAVEIS.md)
+- Metricas expostas para testes de carga: [docs/METRICAS-EXPOSTAS.md](docs/METRICAS-EXPOSTAS.md)
 - Relatorio de carga e resiliencia: [docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md](docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md)
 
 ## Validacao de carga e resiliencia

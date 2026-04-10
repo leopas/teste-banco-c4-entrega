@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 router = APIRouter(tags=["health"])
 
@@ -21,9 +22,5 @@ def readiness(request: Request) -> JSONResponse:
 
 
 @router.get("/metrics")
-def metrics(request: Request) -> dict[str, int]:
-    container = request.app.state.container
-    return {
-        "total_lancamentos": len(container.lancamento_repository.list_all()),
-        "total_auditorias": len(container.auditoria_repository.list_all()),
-    }
+def metrics() -> Response:
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
