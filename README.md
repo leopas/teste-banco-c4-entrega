@@ -167,6 +167,8 @@ Validação consolidada do MVP (escopo, matriz requisito -> evidência e limita�
 
 Estimativa arquitetural de custos (local, MVP gerenciado e evolução imediata): ver [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md).
 
+Guia operacional de saúde, métricas e sinais mínimos: ver [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md).
+
 ## Regra de ouro para a banca
 
 Não vender o projeto como “plataforma enterprise multi-cloud completa”.
