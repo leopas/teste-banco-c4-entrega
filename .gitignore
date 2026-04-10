@@ -28,6 +28,7 @@ test-results/
 e2e/artifacts/playwright-output/
 e2e/artifacts/next-dev.log
 docs/diagrams/rendered-industrial/debug/
+load-tests/artifacts/
 
 .idea/
 .vscode/
