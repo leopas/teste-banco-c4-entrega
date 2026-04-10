@@ -163,6 +163,8 @@ cd e2e && npx playwright test tests/smoke-ui.spec.ts
 
 Evidências operacionais multi-perfil (vídeo, trace, screenshots): ver [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md) e `cd e2e && npm run test:evidence`.
 
+Validação consolidada do MVP (escopo, matriz requisito -> evidência e limitações): ver [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md).
+
 ## Regra de ouro para a banca
 
 Não vender o projeto como “plataforma enterprise multi-cloud completa”.
