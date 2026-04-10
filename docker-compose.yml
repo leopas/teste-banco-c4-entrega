@@ -94,3 +94,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  ui:
+    build:
+      context: ./ui
+    environment:
+      NEXT_PUBLIC_LANCAMENTOS_API_URL: http://svc-lancamentos:8000
+      NEXT_PUBLIC_CONSOLIDADO_API_URL: http://svc-consolidado:8001
+    ports:
+      - "3102:3000"
+    depends_on:
+      svc-lancamentos:
+        condition: service_healthy
+      svc-consolidado:
+        condition: service_healthy

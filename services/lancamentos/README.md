@@ -22,6 +22,8 @@ Credenciais previsiveis para ambiente local:
 
 - `operador@local` / `operador123`
 - `supervisor@local` / `supervisor123`
+- `operadornorte@local` / `operador123` (filial `filial-norte`)
+- `supervisornorte@local` / `supervisor123` (filial `filial-norte`)
 - `dono@local` / `dono123`
 
 Perfis:

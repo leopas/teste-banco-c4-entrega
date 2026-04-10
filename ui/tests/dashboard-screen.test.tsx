@@ -5,9 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardScreen } from "@/components/dashboard-screen";
 
 const getDashboardResumoMock = vi.fn();
+const getDashboardResumoPorFilialMock = vi.fn();
 
 vi.mock("@/lib/backend", () => ({
   getDashboardResumo: (...args: unknown[]) => getDashboardResumoMock(...args),
+  getDashboardResumoPorFilial: (...args: unknown[]) => getDashboardResumoPorFilialMock(...args),
 }));
 
 describe("DashboardScreen", () => {
@@ -23,6 +25,7 @@ describe("DashboardScreen", () => {
       }),
     );
     getDashboardResumoMock.mockReset();
+    getDashboardResumoPorFilialMock.mockReset();
     getDashboardResumoMock.mockResolvedValue({
       total_creditos: 100,
       total_debitos: 40,
@@ -108,5 +111,42 @@ describe("DashboardScreen", () => {
     await waitFor(() => {
       expect(screen.getByTestId("dashboard-table")).toHaveTextContent("filial-matriz");
     });
+  });
+
+  it("supervisor usa consolidado apenas da propria filial", async () => {
+    window.localStorage.setItem(
+      "teste-banco-c4.session",
+      JSON.stringify({
+        id: "supervisor-seed",
+        nome: "Supervisor Seed",
+        email: "supervisor@local",
+        perfil: "SUPERVISOR",
+        filial_id: "filial-centro",
+      }),
+    );
+    getDashboardResumoPorFilialMock.mockResolvedValue({
+      total_creditos: 10,
+      total_debitos: 5,
+      saldo: 5,
+      por_filial: [
+        {
+          filial_id: "filial-centro",
+          total_creditos: 10,
+          total_debitos: 5,
+          saldo: 5,
+          quantidade_lancamentos: 2,
+        },
+      ],
+    });
+
+    render(<DashboardScreen />);
+
+    await waitFor(() => {
+      expect(getDashboardResumoPorFilialMock).toHaveBeenCalledWith("2026-04-09", "filial-centro");
+    });
+    expect(getDashboardResumoMock).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("dashboard-card-saldo")).toHaveTextContent("5.00");
+    expect(screen.getByTestId("dashboard-table")).toHaveTextContent("filial-centro");
+    expect(screen.getByTestId("dashboard-table")).not.toHaveTextContent("filial-norte");
   });
 });

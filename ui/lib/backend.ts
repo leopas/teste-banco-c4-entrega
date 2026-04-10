@@ -96,3 +96,33 @@ export async function getDashboardResumo(businessDate: string): Promise<Dashboar
     })),
   };
 }
+
+/** Visao do consolidado restrita a uma filial (OPERADOR / SUPERVISOR). */
+export async function getDashboardResumoPorFilial(
+  businessDate: string,
+  filialId: string,
+): Promise<DashboardResumo> {
+  const item = await apiGet<{
+    filial_id: string | null;
+    total_creditos: string;
+    total_debitos: string;
+    saldo: string;
+    quantidade_lancamentos: number;
+  }>(`/api/consolidado/filiais/${encodeURIComponent(filialId)}?business_date=${businessDate}`);
+
+  const fid = item.filial_id ?? filialId;
+  const row: DashboardFilialRow = {
+    filial_id: fid,
+    total_creditos: Number(item.total_creditos),
+    total_debitos: Number(item.total_debitos),
+    saldo: Number(item.saldo),
+    quantidade_lancamentos: item.quantidade_lancamentos,
+  };
+
+  return {
+    total_creditos: row.total_creditos,
+    total_debitos: row.total_debitos,
+    saldo: row.saldo,
+    por_filial: [row],
+  };
+}

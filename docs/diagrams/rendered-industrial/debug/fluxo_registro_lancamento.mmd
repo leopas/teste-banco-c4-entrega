@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor Cliente as "UI / Cliente HTTP<br/>[Componente: ui]<br/>[Arquivo: ui/components/lancamentos-screen.tsx + ui/lib/backend.ts]"
+    participant Proxy as "Proxy Next /api/lancamentos<br/>[Componente: ui]<br/>[Arquivo: ui/app/api/lancamentos/route.ts + ui/lib/server-proxy.ts]"
+    participant Route as "POST /api/lancamentos<br/>[Componente: svc-lancamentos]<br/>[Arquivo: services/lancamentos/src/app/api/routes/lancamentos.py]"
+    participant Deps as "Container + auth JWT<br/>[Componente: svc-lancamentos]<br/>[Arquivo: services/lancamentos/src/app/api/dependencies.py]"
+    participant UC as "RegistrarLancamentoUseCase.execute()<br/>[Componente: svc-lancamentos]<br/>[Arquivo: services/lancamentos/src/app/application/use_cases.py]"
+    participant PG as "Adapters Postgres<br/>[Componente: postgres-lancamentos]<br/>[Arquivo: services/lancamentos/src/app/adapters/postgres.py]"
+    participant MQ as "RabbitMqEventPublisher.publish()<br/>[Componente: rabbitmq]<br/>[Arquivo: services/lancamentos/src/app/adapters/rabbitmq.py]"
+
+    Cliente->>Proxy: POST /api/lancamentos
+    Proxy->>Route: Encaminha requisicao autenticada
+    Route->>Deps: get_actor_context() + get_container()
+    Deps-->>Route: ActorContext + ServiceContainer
+    Route->>UC: execute(RegistrarLancamentoCommand, actor)
+    UC->>PG: PostgresTipoLancamentoRepository.get_by_id()
+    PG-->>UC: Tipo validado / ativo
+    UC->>PG: PostgresLancamentoRepository.add()
+    UC->>PG: PostgresAuditoriaRepository.add()
+    UC->>MQ: publish("LancamentoRegistrado", event)
+    alt Publicacao no broker ok
+        MQ-->>UC: Evento aceito na fila lancamentos.registrados
+    else Falha de publicacao
+        MQ-->>UC: Exception capturada e flag event_published false
+    end
+    UC-->>Route: RegistrarLancamentoResult(lancamento, event_name, event_published)
+    Route-->>Proxy: HTTP 201 com payload do lancamento
+    Proxy-->>Cliente: Resposta HTTP para UI

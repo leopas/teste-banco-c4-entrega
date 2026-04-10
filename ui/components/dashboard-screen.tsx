@@ -3,7 +3,8 @@
 import React from "react";
 import { useEffect, useState } from "react";
 
-import { DashboardFilialRow, getDashboardResumo } from "@/lib/backend";
+import { DashboardFilialRow, getDashboardResumo, getDashboardResumoPorFilial } from "@/lib/backend";
+import { getSession } from "@/lib/mock-auth";
 
 export function DashboardScreen() {
   const [businessDate, setBusinessDate] = useState("2026-04-09");
@@ -15,7 +16,16 @@ export function DashboardScreen() {
   async function refresh() {
     try {
       setError("");
-      const resumo = await getDashboardResumo(businessDate);
+      const session = getSession();
+      const isDono = session?.perfil === "DONO";
+      const filialId = session?.filial_id;
+      if (!isDono && !filialId) {
+        setError("Filial nao definida na sessao.");
+        return;
+      }
+      const resumo = isDono
+        ? await getDashboardResumo(businessDate)
+        : await getDashboardResumoPorFilial(businessDate, filialId);
       setRows(resumo.por_filial);
       setTotals({
         total_creditos: resumo.total_creditos,

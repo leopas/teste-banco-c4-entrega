@@ -2,13 +2,16 @@ import { expect, test } from "@playwright/test";
 
 import { createFullStackHarness } from "./support/fullstack";
 
+/** Data isolada para o smoke nao acumular com outros E2E no consolidado in-memory. */
+const SMOKE_BUSINESS_DATE = "2030-01-15";
+
 test.describe("smoke ui ponta a ponta", () => {
   const harness = createFullStackHarness();
   test.setTimeout(180_000);
 
   test.beforeAll(async () => {
     await harness.start();
-  });
+  }, { timeout: 300_000 });
 
   test.afterAll(async () => {
     await harness.stop();
@@ -39,6 +42,7 @@ test.describe("smoke ui ponta a ponta", () => {
     await page.waitForURL("**/dashboard");
 
     await page.getByTestId("nav-lancamentos").click();
+    await page.getByTestId("lancamento-data").fill(SMOKE_BUSINESS_DATE);
     await page.getByTestId("lancamento-tipo").selectOption({ label: "Credito E2E" });
     await page.getByTestId("lancamento-valor").fill("123.45");
     await page.getByTestId("lancamento-descricao").fill("Credito smoke ui");
@@ -84,6 +88,7 @@ test.describe("smoke ui ponta a ponta", () => {
     await page.getByTestId("login-submit").click();
     await page.waitForURL("**/dashboard");
 
+    await page.getByTestId("dashboard-date").fill(SMOKE_BUSINESS_DATE);
     await page.getByTestId("dashboard-refresh").click();
     await expect(page.getByTestId("dashboard-card-saldo")).toContainText("123.45");
     await expect(page.getByTestId("dashboard-table")).toContainText("filial-centro");

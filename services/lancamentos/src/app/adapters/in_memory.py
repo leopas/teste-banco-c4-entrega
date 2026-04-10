@@ -111,6 +111,26 @@ class InMemoryUsuarioRepository:
             ),
             SeedUserRecord(
                 usuario=Usuario(
+                    id="operador-norte-seed",
+                    nome="Operador Norte Seed",
+                    email="operadornorte@local",
+                    perfil=Perfil.OPERADOR,
+                    filial_id="filial-norte",
+                ),
+                senha="operador123",
+            ),
+            SeedUserRecord(
+                usuario=Usuario(
+                    id="supervisor-norte-seed",
+                    nome="Supervisor Norte Seed",
+                    email="supervisornorte@local",
+                    perfil=Perfil.SUPERVISOR,
+                    filial_id="filial-norte",
+                ),
+                senha="supervisor123",
+            ),
+            SeedUserRecord(
+                usuario=Usuario(
                     id="dono-seed",
                     nome="Dono Seed",
                     email="dono@local",

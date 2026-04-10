@@ -100,3 +100,31 @@ O domínio fica isolado de detalhes de infraestrutura, facilitando testes e futu
       +--> [Broker/Fila] ---> [svc-consolidado] ---> [DB Consolidado]
                                                                                                +--> [Cache de leitura]
 ```
+
+## Diagramas rastreaveis do fluxo real
+
+Os diagramas abaixo sao derivados do codigo atual do repositorio e mantem rastreabilidade por componente e arquivo. As fontes editaveis estao em `docs/diagrams/*.mmd`, a leitura guiada complementar esta em `docs/DIAGRAMAS-RASTREAVEIS.md` e o visualizador HTML local esta em `docs/diagrams/index.html`.
+
+### Mapa estrutural de componentes e arquivos
+
+Fonte Mermaid: `docs/diagrams/mapa-componentes-e-arquivos.mmd`
+
+![Mapa estrutural de componentes e arquivos](diagrams/rendered/mapa-componentes-e-arquivos.svg)
+
+### Fluxo de registro de lancamento
+
+Fonte Mermaid: `docs/diagrams/fluxo-registro-lancamento.mmd`
+
+![Fluxo de registro de lancamento](diagrams/rendered/fluxo-registro-lancamento.svg)
+
+### Fluxo de sincronizacao com consolidado
+
+Fonte Mermaid: `docs/diagrams/fluxo-sincronizacao-consolidado.mmd`
+
+![Fluxo de sincronizacao com consolidado](diagrams/rendered/fluxo-sincronizacao-consolidado.svg)
+
+### Fluxo de consulta do dashboard
+
+Fonte Mermaid: `docs/diagrams/fluxo-consulta-dashboard.mmd`
+
+![Fluxo de consulta do dashboard](diagrams/rendered/fluxo-consulta-dashboard.svg)

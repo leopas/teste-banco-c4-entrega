@@ -6,7 +6,10 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:smoke": "playwright test tests/smoke-backend.spec.ts",
-    "test:ui-smoke": "playwright test tests/smoke-ui.spec.ts"
+    "test:ui-smoke": "playwright test tests/smoke-ui.spec.ts",
+    "test:evidence": "playwright test --project=chromium-evidence --reporter=line,html",
+    "test:evidence:headed": "playwright test --project=chromium-evidence --headed",
+    "test:evidence:report": "playwright show-report playwright-report"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.1"

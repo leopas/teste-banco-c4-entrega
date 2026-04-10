@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagramas Mermaid Rastreaveis</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f3f4f6;
+        color: #111827;
+      }
+
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      .intro {
+        margin-bottom: 24px;
+        line-height: 1.5;
+      }
+
+      .notice {
+        padding: 12px 16px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        margin-bottom: 24px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 24px;
+      }
+
+      .diagram-card {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+
+      .diagram-card h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+      }
+
+      .diagram-meta {
+        font-size: 14px;
+        color: #4b5563;
+        margin-bottom: 16px;
+      }
+
+      .diagram-links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .diagram-links a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      .diagram-links a:hover {
+        text-decoration: underline;
+      }
+
+      .diagram-host {
+        overflow-x: auto;
+        padding: 12px;
+        border-radius: 10px;
+        background: #ffffff;
+      }
+
+      .loading,
+      .error {
+        padding: 16px;
+        border-radius: 10px;
+      }
+
+      .loading {
+        background: #f9fafb;
+        color: #374151;
+      }
+
+      .error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        white-space: pre-wrap;
+      }
+
+      code {
+        background: #f3f4f6;
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Diagramas Mermaid Rastreaveis</h1>
+      <p class="intro">
+        Visualizador local dos diagramas Mermaid do repositorio. Os arquivos
+        <code>.mmd</code> continuam como fonte de verdade em
+        <code>docs/diagrams/</code> e sao renderizados aqui no browser com a
+        biblioteca oficial do Mermaid.
+      </p>
+      <div class="notice">
+        Abra este arquivo por um servidor HTTP local, por exemplo:
+        <code>python -m http.server 8080</code>, e então acesse
+        <code>/docs/diagrams/index.html</code>. Abrir via <code>file://</code>
+        pode bloquear o <code>fetch</code> dos arquivos <code>.mmd</code>.
+      </div>
+      <section id="diagram-grid" class="grid" aria-live="polite"></section>
+    </main>
+    <script type="module" src="./viewer.js"></script>
+  </body>
+</html>

@@ -78,6 +78,17 @@ repo/
 - `CRP-009` implementou dashboard do dono.
 - `CRP-010` integrou a UI aos servicos reais via proxy server-side do Next e ampliou o smoke E2E ponta a ponta.
 
+## Diagramas rastreaveis
+
+Documentacao dos fluxos reais do MVP, vinculada a componentes e arquivos do codigo:
+
+- `docs/DIAGRAMAS-RASTREAVEIS.md`
+- `docs/diagrams/index.html`
+- `docs/diagrams/fluxo-registro-lancamento.mmd`
+- `docs/diagrams/fluxo-sincronizacao-consolidado.mmd`
+- `docs/diagrams/fluxo-consulta-dashboard.mmd`
+- `docs/diagrams/mapa-componentes-e-arquivos.mmd`
+
 ## Execucao local do servico ja implementado
 
 O primeiro servico entregue neste repositorio e o `svc-lancamentos`, com:
@@ -149,6 +160,8 @@ cd services/consolidado && pytest
 cd ..\.. && pytest tests/integration/test_services.py
 cd e2e && npx playwright test tests/smoke-ui.spec.ts
 ```
+
+Evidências operacionais multi-perfil (vídeo, trace, screenshots): ver [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md) e `cd e2e && npm run test:evidence`.
 
 ## Regra de ouro para a banca
 

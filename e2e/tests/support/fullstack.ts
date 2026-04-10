@@ -1,4 +1,7 @@
-import { spawn, ChildProcess } from "node:child_process";
+import { execSync, spawn, ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
 import path from "node:path";
 
 type FullStackHarness = {
@@ -14,29 +17,97 @@ const uiDir = `${workspaceRoot}/ui`;
 const lancamentosDir = `${workspaceRoot}/services/lancamentos`;
 const consolidadoDir = `${workspaceRoot}/services/consolidado`;
 
-async function waitFor(url: string, timeoutMs = 30000): Promise<void> {
+function httpGetStatus(url: string, socketTimeoutMs: number): Promise<number> {
+  const u = new URL(url);
+  if (u.protocol !== "http:") {
+    return fetch(url).then((r) => r.status);
+  }
+  const port = u.port ? Number(u.port) : 80;
+  return new Promise((resolve, reject) => {
+    const req = http.get(
+      {
+        hostname: u.hostname,
+        port,
+        path: `${u.pathname}${u.search}`,
+        timeout: socketTimeoutMs,
+      },
+      (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      },
+    );
+    req.on("error", reject);
+    req.on("timeout", () => {
+      req.destroy();
+      reject(new Error("socket timeout"));
+    });
+  });
+}
+
+async function waitFor(url: string, timeoutMs = 30000, socketTimeoutMs = 15_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
+  let lastStatus: number | undefined;
+  let lastErr: string | undefined;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(url);
-      if (response.ok) {
+      const status = await httpGetStatus(url, socketTimeoutMs);
+      lastStatus = status;
+      if (status >= 200 && status < 300) {
         return;
       }
-    } catch {
-      // ignore until timeout
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : String(err);
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`Servico nao ficou pronto: ${url}`);
+  throw new Error(
+    `Servico nao ficou pronto: ${url} (ultimo HTTP: ${lastStatus ?? "n/a"}, erro: ${lastErr ?? "n/a"})`,
+  );
+}
+
+function freeLocalPortWindows(port: number): void {
+  if (process.platform !== "win32") {
+    return;
+  }
+  try {
+    execSync(
+      `powershell -NoProfile -NonInteractive -Command "Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"`,
+      { stdio: "ignore", windowsHide: true },
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
+function waitForListenPort(port: number, host: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve, reject) => {
+    const attempt = (): void => {
+      const socket = net.connect({ port, host }, () => {
+        socket.end();
+        resolve();
+      });
+      socket.on("error", () => {
+        socket.destroy();
+        if (Date.now() >= deadline) {
+          reject(new Error(`Porta ${host}:${port} nao aceitou conexao em ${timeoutMs}ms`));
+        } else {
+          setTimeout(attempt, 400);
+        }
+      });
+    };
+    attempt();
+  });
 }
 
 function startProcess(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): ChildProcess {
   if (process.platform === "win32" && command !== "python") {
-    const comspec = process.env.ComSpec ?? "C:\\Windows\\System32\\cmd.exe";
-    return spawn(comspec, ["/d", "/s", "/c", `${command} ${args.join(" ")}`], {
+    // shell:true preserva argumentos apos `--` (cmd /c "npm run ..." corta no primeiro `--`)
+    return spawn(command, args, {
       cwd,
       env,
       stdio: "ignore",
+      shell: true,
     });
   }
   return spawn(command, args, {
@@ -60,6 +131,10 @@ export function createFullStackHarness(): FullStackHarness {
     lancamentosUrl: `http://127.0.0.1:${lancamentosPort}`,
     consolidadoUrl: `http://127.0.0.1:${consolidadoPort}`,
     async start() {
+      freeLocalPortWindows(lancamentosPort);
+      freeLocalPortWindows(consolidadoPort);
+      freeLocalPortWindows(uiPort);
+
       lancamentosProcess = startProcess(
         "python",
         [
@@ -100,20 +175,28 @@ export function createFullStackHarness(): FullStackHarness {
         },
       );
 
-      uiProcess = startProcess(
-        "npm",
-        ["run", "dev", "--", "--port", String(uiPort)],
-        uiDir,
-        {
-          ...process.env,
-          NEXT_PUBLIC_LANCAMENTOS_API_URL: `http://127.0.0.1:${lancamentosPort}`,
-          NEXT_PUBLIC_CONSOLIDADO_API_URL: `http://127.0.0.1:${consolidadoPort}`,
-        },
-      );
+      const nextCli = path.join(uiDir, "node_modules", "next", "dist", "bin", "next");
+      const uiEnv: NodeJS.ProcessEnv = {
+        ...process.env,
+        NEXT_PUBLIC_LANCAMENTOS_API_URL: `http://127.0.0.1:${lancamentosPort}`,
+        NEXT_PUBLIC_CONSOLIDADO_API_URL: `http://127.0.0.1:${consolidadoPort}`,
+      };
+      freeLocalPortWindows(uiPort);
+      const logDir = path.join(process.cwd(), "artifacts");
+      fs.mkdirSync(logDir, { recursive: true });
+      const logPath = path.join(logDir, "next-dev.log");
+      fs.writeFileSync(logPath, `--- harness ${new Date().toISOString()} ---\n`);
+      const logFd = fs.openSync(logPath, "a");
+      uiProcess = spawn(process.execPath, [nextCli, "dev", "-p", String(uiPort)], {
+        cwd: uiDir,
+        env: uiEnv,
+        stdio: ["ignore", logFd, logFd],
+      });
 
-      await waitFor(`http://127.0.0.1:${lancamentosPort}/health`, 30000);
-      await waitFor(`http://127.0.0.1:${consolidadoPort}/health`, 30000);
-      await waitFor(`http://127.0.0.1:${uiPort}/login`, 90000);
+      await waitFor(`http://127.0.0.1:${lancamentosPort}/health`, 30000, 8000);
+      await waitFor(`http://127.0.0.1:${consolidadoPort}/health`, 30000, 8000);
+      await waitForListenPort(uiPort, "127.0.0.1", 120000);
+      await waitFor(`http://127.0.0.1:${uiPort}/login`, 600_000, 180_000);
     },
     async stop() {
       for (const proc of [uiProcess, lancamentosProcess, consolidadoProcess]) {

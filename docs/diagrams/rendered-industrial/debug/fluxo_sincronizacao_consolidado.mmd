@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    participant Pub as "Publicacao LancamentoRegistrado<br/>[Componente: svc-lancamentos]<br/>[Arquivo: services/lancamentos/src/app/application/use_cases.py + services/lancamentos/src/app/adapters/rabbitmq.py]"
+    participant MQ as "Fila lancamentos.registrados<br/>[Componente: rabbitmq]<br/>[Arquivo: docker-compose.yml + services/lancamentos/src/app/adapters/rabbitmq.py]"
+    participant Boot as "start_broker_consumer()<br/>[Componente: svc-consolidado]<br/>[Arquivo: services/consolidado/src/app/main.py + services/consolidado/src/app/api/dependencies.py]"
+    participant Consumer as "RabbitMqConsumer._consume()<br/>[Componente: svc-consolidado]<br/>[Arquivo: services/consolidado/src/app/adapters/rabbitmq.py]"
+    participant UC as "ProcessarLancamentoRegistradoUseCase.execute()<br/>[Componente: svc-consolidado]<br/>[Arquivo: services/consolidado/src/app/application/use_cases.py]"
+    participant PG as "Repositorios Postgres<br/>[Componente: postgres-consolidado]<br/>[Arquivo: services/consolidado/src/app/adapters/postgres.py]"
+    participant Cache as "Cache in-memory + metricas<br/>[Componente: svc-consolidado]<br/>[Arquivo: services/consolidado/src/app/application/use_cases.py]"
+
+    Pub->>MQ: basic_publish(evento LancamentoRegistrado)
+    Boot->>Consumer: Thread daemon inicia consumo
+    MQ-->>Consumer: Entrega mensagem da fila
+    Consumer->>UC: callback -> execute(LancamentoRegistrado)
+    UC->>PG: PostgresProcessedEventRepository.has(event.id)
+    alt Evento duplicado
+        PG-->>UC: event_id ja processado
+        UC->>Cache: increment_duplicate()
+        UC-->>Consumer: processed = false
+    else Evento novo
+        PG-->>UC: event_id ausente
+        UC->>PG: PostgresConsolidadoRepository.get(business_date, None)
+        UC->>PG: PostgresConsolidadoRepository.get(business_date, filial_id)
+        UC->>UC: aplicar_lancamento() em consolidado geral e por filial
+        UC->>PG: PostgresConsolidadoRepository.upsert(geral)
+        UC->>PG: PostgresConsolidadoRepository.upsert(filial)
+        UC->>PG: PostgresProcessedEventRepository.add(event.id)
+        UC->>Cache: invalidate_prefix(data) + increment_processed()
+        UC-->>Consumer: processed = true
+    end
+    Consumer-->>MQ: basic_ack(delivery_tag)
