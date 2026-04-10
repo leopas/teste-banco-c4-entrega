@@ -165,6 +165,8 @@ Evidências operacionais multi-perfil (vídeo, trace, screenshots): ver [docs/EV
 
 Validação consolidada do MVP (escopo, matriz requisito -> evidência e limitações): ver [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md).
 
+Estimativa arquitetural de custos (local, MVP gerenciado e evolução imediata): ver [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md).
+
 ## Regra de ouro para a banca
 
 Não vender o projeto como “plataforma enterprise multi-cloud completa”.
