@@ -78,6 +78,20 @@ repo/
 - `CRP-009` implementou dashboard do dono.
 - `CRP-010` integrou a UI aos servicos reais via proxy server-side do Next e ampliou o smoke E2E ponta a ponta.
 
+## Mapa da documentacao
+
+Indice executivo para avaliacao rapida:
+
+- Validacao e evidencias do MVP: [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md)
+- Estimativa de custos: [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md)
+- Monitoramento e observabilidade: [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md)
+- Seguranca de integracao: [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md)
+- Guia de avaliacao rapida: [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md)
+- Evidencias operacionais E2E: [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md)
+- Arquitetura alvo (MVP): [docs/ARQUITETURA-ALVO-MVP.md](docs/ARQUITETURA-ALVO-MVP.md)
+- Arquitetura de transicao: [docs/ARQUITETURA-DE-TRANSICAO.md](docs/ARQUITETURA-DE-TRANSICAO.md)
+- Diagramas rastreaveis: [docs/DIAGRAMAS-RASTREAVEIS.md](docs/DIAGRAMAS-RASTREAVEIS.md)
+
 ## Diagramas rastreaveis
 
 Documentacao dos fluxos reais do MVP, vinculada a componentes e arquivos do codigo:
