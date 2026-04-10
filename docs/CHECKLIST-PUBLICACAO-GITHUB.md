@@ -1,10 +1,10 @@
 # Checklist — publicação no GitHub (repositório público)
 
-Use este roteiro após concluir [VALIDACAO-POS-LIMPEZA.md](./VALIDACAO-POS-LIMPEZA.md) na sua máquina.
+Use este roteiro após validar localmente o que consta no [README.md](../README.md) e no [RELATORIO-FINAL-PUBLICACAO.md](./RELATORIO-FINAL-PUBLICACAO.md).
 
 ## Antes do primeiro push
 
-1. **Validação local** — executar todos os itens do checklist em `VALIDACAO-POS-LIMPEZA.md` (compose, scripts, pytest, UI, E2E opcional).
+1. **Validação local** — `docker compose config` e `docker compose up --build`; `python scripts/bootstrap_local.py` e `smoke_local.py`; `pytest` nos serviços e `tests/integration/`; opcionalmente UI (Vitest) e E2E (Playwright).
 2. **Segredos** — confirmar que não há `.env` com credenciais reais versionado (o `.gitignore` já ignora `.env` e `.env.*`).
 3. **Artefatos pesados** — não usar `git add -f` em dumps: `e2e/artifacts/playwright-output/`, `load-tests/artifacts/`, nem pastas com timestamp dentro de `evidencias-carga/` (apenas `evidencias-carga/README.md` e `evidencias-carga/public/**` são versionados por padrão).
 4. **README** — abrir no GitHub em preview e testar links relativos para `docs/`.

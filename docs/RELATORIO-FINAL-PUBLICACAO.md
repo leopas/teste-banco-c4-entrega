@@ -33,8 +33,6 @@ Pastas do tipo `run-*`, `backlog-*`, `baseline-*` e JSONs brutos **não** devem 
 - `docs/TESTE-DE-CARGA.md` — alinhado à política de `evidencias-carga/` e resumos públicos.
 - `README.md` — tabela de documentação e árvore com `evidencias-carga/` + link para `docs/RELATORIO-FINAL-PUBLICACAO.md`.
 - `docs/CHECKLIST-PUBLICACAO-GITHUB.md` — cláusula de `git add` esclarecida para `evidencias-carga/`.
-- `docs/VALIDACAO-POS-LIMPEZA.md` — complementado com esta rodada (ver secção adicionada no final desse arquivo).
-
 `docs/EVIDENCIAS-OPERACIONAIS-E2E.md` e `e2e/artifacts/README.md` revisados: já estavam coerentes (sem dependência de dumps de carga).
 
 ## 4. Validações executadas (nesta sessão)
@@ -51,7 +49,7 @@ Pastas do tipo `run-*`, `backlog-*`, `baseline-*` e JSONs brutos **não** devem 
 ## 5. Pendências remanescentes
 
 - Rodar na máquina de submissão: `docker compose up --build`, `bootstrap_local.py`, `smoke_local.py`, `pytest tests/integration/test_services.py`, testes UI/E2E se exigidos pela banca.
-- `docs/CHECKPOINT-LIMPEZA-PUBLICA.md` ainda contém vocabulário histórico de planejamento (CRP, concat, etc.): **inevitável** como arquivo de arquivo; não é índice da entrega final.
+- Documentos exclusivamente internos de planejamento/limpeza (`CHECKPOINT`, `VALIDACAO-POS-LIMPEZA`) foram **retirados** da árvore pública; a narrativa para banca permanece neste relatório, no README e nos demais `docs/` de produto.
 
 ## 6. Parecer final — pronto para push público?
 

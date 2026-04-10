@@ -119,7 +119,7 @@ Fluxos rastreáveis ao código: [docs/DIAGRAMAS-RASTREAVEIS.md](docs/DIAGRAMAS-R
 | Custos | [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md) |
 | Roteiro rápido para banca | [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md) |
 | UI do MVP | [docs/UI-MVP.md](docs/UI-MVP.md) |
-| Pós-limpeza / publicação | [docs/VALIDACAO-POS-LIMPEZA.md](docs/VALIDACAO-POS-LIMPEZA.md), [docs/CHECKLIST-PUBLICACAO-GITHUB.md](docs/CHECKLIST-PUBLICACAO-GITHUB.md), [docs/RELATORIO-FINAL-PUBLICACAO.md](docs/RELATORIO-FINAL-PUBLICACAO.md) |
+| Publicação no GitHub | [docs/CHECKLIST-PUBLICACAO-GITHUB.md](docs/CHECKLIST-PUBLICACAO-GITHUB.md), [docs/RELATORIO-FINAL-PUBLICACAO.md](docs/RELATORIO-FINAL-PUBLICACAO.md) |
 
 ## Estrutura do repositório
 
