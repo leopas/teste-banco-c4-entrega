@@ -169,6 +169,8 @@ Estimativa arquitetural de custos (local, MVP gerenciado e evolução imediata):
 
 Guia operacional de saúde, métricas e sinais mínimos: ver [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md).
 
+Guia de segurança de integração (auth, RBAC e riscos residuais): ver [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md).
+
 ## Regra de ouro para a banca
 
 Não vender o projeto como “plataforma enterprise multi-cloud completa”.
