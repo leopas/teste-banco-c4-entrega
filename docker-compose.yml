@@ -76,6 +76,8 @@ services:
       APP_DB_DSN: postgresql://postgres:postgres@postgres-consolidado:5432/consolidado
       APP_BROKER_URL: amqp://guest:guest@rabbitmq:5672/%2F
       APP_BROKER_QUEUE: lancamentos.registrados
+      APP_CONSUMER_DELAY_MS: ${APP_CONSUMER_DELAY_MS:-0}
+      APP_CONSUMER_PREFETCH: ${APP_CONSUMER_PREFETCH:-200}
     ports:
       - "8001:8001"
     depends_on:
@@ -140,7 +142,7 @@ services:
         condition: service_healthy
 
   rabbitmq-exporter:
-    image: kbudde/rabbitmq-exporter:v1.0.0
+    image: kbudde/rabbitmq-exporter:latest
     environment:
       RABBIT_URL: http://rabbitmq:15672
       RABBIT_USER: guest

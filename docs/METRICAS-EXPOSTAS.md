@@ -23,6 +23,13 @@ Endpoint de exposicao: `GET /metrics`.
 
 Endpoint de exposicao: `GET /api/metrics`.
 
+### Parametros operacionais (MVP / testes de carga)
+
+Estes parametros nao aparecem como metricas, mas impactam diretamente backlog e latencia do consumo:
+
+- `APP_CONSUMER_DELAY_MS`: atraso artificial por mensagem no consumidor (util para evidenciar fila crescendo em janelas curtas).
+- `APP_CONSUMER_PREFETCH`: `basic_qos(prefetch_count=...)` do consumidor AMQP (ajusta paralelismo de entrega).
+
 ## UI / Proxy Next
 
 - `ui_proxy_requests_total{method,route,target,status_code}`

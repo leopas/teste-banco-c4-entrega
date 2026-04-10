@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import time
 import threading
 from datetime import date, datetime
 from decimal import Decimal
@@ -9,6 +11,8 @@ from decimal import Decimal
 import pika
 
 from app.domain.models import LancamentoRegistrado, Natureza
+
+logger = logging.getLogger("svc-consolidado.rabbitmq-consumer")
 
 
 def _connection_parameters() -> pika.ConnectionParameters:
@@ -41,16 +45,26 @@ class RabbitMqConsumer:
         self._thread.start()
 
     def _consume(self) -> None:
+        delay_ms = int(os.getenv("APP_CONSUMER_DELAY_MS", "0"))
+        prefetch = int(os.getenv("APP_CONSUMER_PREFETCH", "10"))
+        if prefetch < 1:
+            prefetch = 1
         connection = pika.BlockingConnection(_connection_parameters())
         channel = connection.channel()
         channel.queue_declare(queue=_queue_name(), durable=True)
 
         def callback(ch, method, properties, body):
             payload = json.loads(body.decode("utf-8"))
-            self._on_message(_payload_to_event(payload))
-            ch.basic_ack(delivery_tag=method.delivery_tag)
+            try:
+                self._on_message(_payload_to_event(payload))
+                if delay_ms > 0:
+                    time.sleep(delay_ms / 1000.0)
+                ch.basic_ack(delivery_tag=method.delivery_tag)
+            except Exception:
+                logger.exception("falha ao processar mensagem; reencaminhando para fila")
+                ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
 
-        channel.basic_qos(prefetch_count=10)
+        channel.basic_qos(prefetch_count=prefetch)
         channel.basic_consume(queue=_queue_name(), on_message_callback=callback)
         channel.start_consuming()
 

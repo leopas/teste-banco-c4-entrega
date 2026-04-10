@@ -3,10 +3,14 @@ import { check, sleep } from "k6";
 
 const BASE_URL = __ENV.LANCAMENTOS_BASE_URL || "http://localhost:8000";
 const TOKEN = __ENV.LANCAMENTOS_TOKEN || "";
+const BUSINESS_DATE = __ENV.BUSINESS_DATE || "2026-04-09";
+const TIPO_ID = __ENV.TIPO_LANCAMENTO_ID || "tipo-venda";
+const VUS = Number(__ENV.RESILIENCE_VUS || 15);
+const DURATION = __ENV.RESILIENCE_DURATION || "8m";
 
 export const options = {
-  vus: 15,
-  duration: "8m",
+  vus: VUS,
+  duration: DURATION,
   thresholds: {
     http_req_failed: ["rate<0.2"],
   },
@@ -14,8 +18,8 @@ export const options = {
 
 export default function () {
   const payload = JSON.stringify({
-    business_date: "2026-04-09",
-    tipo_lancamento_id: "tipo-venda",
+    business_date: BUSINESS_DATE,
+    tipo_lancamento_id: TIPO_ID,
     valor: 99.99,
     descricao: "k6 resiliencia consolidado off",
     idempotency_key: `res-${__VU}-${__ITER}`,
@@ -29,8 +33,7 @@ export default function () {
   });
 
   check(res, {
-    "status de escrita permanece funcional/degradado controlado": (r) =>
-      [201, 401, 403, 422, 500].includes(r.status),
+    "status 201 durante resiliencia": (r) => r.status === 201,
   });
   sleep(0.3);
 }

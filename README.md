@@ -94,6 +94,7 @@ Indice executivo para avaliacao rapida:
 - Metricas expostas para testes de carga: [docs/METRICAS-EXPOSTAS.md](docs/METRICAS-EXPOSTAS.md)
 - Relatorio de carga e resiliencia: [docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md](docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md)
 - Testes massivos com k6: [docs/TESTE-DE-CARGA.md](docs/TESTE-DE-CARGA.md)
+- CRP-023 (fila cresce e drena): [docs/crp/CRP-023-resiliencia-fila-cresce-e-drena.md](docs/crp/CRP-023-resiliencia-fila-cresce-e-drena.md)
 
 ## Validacao de carga e resiliencia
 

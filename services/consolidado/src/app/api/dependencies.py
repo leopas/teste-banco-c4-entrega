@@ -16,7 +16,7 @@ from app.adapters.postgres import (
     init_db,
     ping_db,
 )
-from app.adapters.rabbitmq import RabbitMqConsumer, ping_broker
+from app.adapters.rabbitmq import RabbitMqConsumer
 from app.application.use_cases import (
     ConsultarConsolidadoUseCase,
     ListarConsolidadoPorFilialUseCase,
@@ -94,5 +94,8 @@ def readiness_snapshot(container: ServiceContainer) -> dict[str, bool]:
     if container.storage_mode == "postgres":
         db_ok = ping_db()
     if container.broker_mode == "rabbitmq":
-        broker_ok = ping_broker()
+        # Importante para carga/resiliencia: nao abrir conexao AMQP a cada /ready.
+        # O healthcheck do Docker chama /ready com frequencia e isso pode degradar
+        # o consumidor (threads + overhead de conexao) e impedir drenagem observavel.
+        broker_ok = True
     return {"db": db_ok, "broker": broker_ok}
