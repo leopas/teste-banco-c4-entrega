@@ -171,6 +171,8 @@ Guia operacional de saúde, métricas e sinais mínimos: ver [docs/MONITORAMENTO
 
 Guia de segurança de integração (auth, RBAC e riscos residuais): ver [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md).
 
+Roteiro executivo para banca em poucos passos: ver [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md).
+
 ## Regra de ouro para a banca
 
 Não vender o projeto como “plataforma enterprise multi-cloud completa”.
