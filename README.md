@@ -1,206 +1,145 @@
-# teste-banco-c4 — pacote readequado de arquitetura e CRPs
+# Fluxo de caixa multi-filial — entrega técnica (MVP)
 
-Este pacote readequa a solução para o desafio da FCamara / Banco Carrefour com foco em **aderência ao enunciado**, **defensabilidade em banca** e **execução disciplinada via Vibecoding Industrial**.
+Solução para o desafio **FCamara / Banco Carrefour**: registro de lançamentos (débito/crédito), consolidação diária assíncrona, UI autenticada com perfis e documentação de arquitetura, validação, segurança, custos e testes de carga.
 
-## O que mudou
+O repositório está preparado para **execução local reprodutível** (Docker Compose), com testes automatizados nos serviços, integração entre serviços e smoke E2E.
 
-A versão anterior estava tecnicamente boa, mas sofisticada demais para o problema. Nesta readequação:
+## Objetivo da solução
 
-- o **MVP** fica concentrado em provar o coração do desafio;
-- a **arquitetura de transição** absorve o que é plausível, mas não essencial para a primeira entrega;
-- a **evolução futura** recebe os itens de hardening e expansão que fariam sentido em produção ampliada.
+Demonstrar, de forma simples e defensável:
 
-## Escopo do MVP
+1. **Serviço de lançamentos** — validação por tipo, auditoria básica, associação a usuário e filial, publicação de evento ao registrar.
+2. **Serviço de consolidado diário** — consumo assíncrono do evento, projeção por dia e filial, cache de leitura e APIs de consulta.
+3. **Desacoplamento** — o lançamento não depende da disponibilidade do consolidado; a integração é via fila (RabbitMQ).
+4. **Evidências** — testes unitários, teste de integração, E2E Playwright e, opcionalmente, carga com k6 e stack Prometheus/Grafana descrita na documentação.
 
-O MVP deve provar, de forma clara e executável, os requisitos centrais do teste:
+## Arquitetura (resumo)
 
-1. **Serviço de Lançamentos**
-   - registra débitos e créditos;
-   - valida tipos de lançamento;
-   - associa lançamento a usuário e filial;
-   - mantém trilha de auditoria básica.
+- **Backends:** `svc-lancamentos` (FastAPI) e `svc-consolidado` (FastAPI), cada um com Postgres dedicado no compose.
+- **Mensageria:** RabbitMQ; fila de eventos `lancamentos.registrados`.
+- **UI:** Next.js com rotas `app/api` fazendo proxy server-side para os serviços (CORS simplificado no browser).
+- **Observabilidade (local):** Prometheus, Grafana, cAdvisor e exporters no `docker-compose.yml`, com dashboards em `monitoring/`.
 
-2. **Serviço de Consolidado Diário**
-   - consolida saldo diário;
-   - expõe drilldown por filial;
-   - suporta cache de leitura.
+Detalhes: [docs/ARQUITETURA-ALVO-MVP.md](docs/ARQUITETURA-ALVO-MVP.md), [docs/ARQUITETURA-DE-TRANSICAO.md](docs/ARQUITETURA-DE-TRANSICAO.md) e ADRs em [docs/adr/](docs/adr/).
 
-3. **Desacoplamento entre os serviços**
-   - o serviço de lançamentos **não depende** da disponibilidade do consolidado;
-   - integração assíncrona por broker/fila.
+## MVP, transição e evolução
 
-4. **Testabilidade e reprodutibilidade**
-   - testes unitários por serviço;
-   - preparação de testes integrados;
-   - preparação de E2E via Playwright/Chromium.
+- **MVP (este repositório):** prova o núcleo do desafio com stack local, JWT e RBAC mínimos, sem vendê-la como plataforma enterprise completa.
+- **Transição:** itens plausíveis no curto prazo que ainda não são obrigatórios para a primeira entrega — ver [docs/ARQUITETURA-DE-TRANSICAO.md](docs/ARQUITETURA-DE-TRANSICAO.md) e [docs/UI-TRANSICAO-E-EVOLUCAO.md](docs/UI-TRANSICAO-E-EVOLUCAO.md).
+- **Evolução:** hardening, escala e custos de produção ampliada — [docs/ROADMAP-EVOLUCAO.md](docs/ROADMAP-EVOLUCAO.md) e [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md).
 
-## Estrutura sugerida do repositório
+## Como rodar (container-first)
 
-```text
-repo/
-├── README.md
-├── docs/
-│   ├── CONTEXTO.md
-│   ├── MODELAGEM-READEQUADA.md
-│   ├── ARQUITETURA-ALVO-MVP.md
-│   ├── ARQUITETURA-DE-TRANSICAO.md
-│   ├── ROADMAP-EVOLUCAO.md
-│   ├── REPO-GOVERNANCA-CRP.md
-│   ├── adr/
-│   └── crp/
-├── services/
-│   ├── lancamentos/
-│   └── consolidado/
-└── e2e/
-```
-
-## Ordem recomendada de execução
-
-1. CRP-000 — consolidar contexto, modelagem e ADRs.
-2. CRP-001 — estruturar repositório e fundação do serviço de lançamentos.
-3. CRP-002 — implementar catálogo de tipos, autenticação simples e auditoria básica.
-4. CRP-003 — implementar serviço de consolidado e consumo assíncrono.
-5. CRP-004 — integração local, docker compose, observabilidade mínima.
-6. CRP-005 — testes integrados e contrato entre serviços.
-7. CRP-006 — smoke E2E com Playwright/Chromium.
-
-## Estado atual do repositorio
-
-- `CRP-000` concluido na camada documental.
-- `CRP-001` concluido com a fundacao do `svc-lancamentos`.
-- `CRP-002` concluido com JWT simples, catalogo de tipos, RBAC minimo e consultas filtradas por perfil.
-- `CRP-003` concluido com `svc-consolidado`, projecao diaria, cache in-memory e consumo local do evento.
-- `CRP-004` concluiu compose local, persistencia opcional e observabilidade minima.
-- `CRP-005` adicionou testes integrados entre `svc-lancamentos` e `svc-consolidado`.
-- `CRP-006` adicionou smoke backend-first com Playwright.
-- `CRP-007` estruturou a UI em Next.js/TypeScript com shell autenticado.
-- `CRP-008` implementou UI de catalogo e lancamentos.
-- `CRP-009` implementou dashboard do dono.
-- `CRP-010` integrou a UI aos servicos reais via proxy server-side do Next e ampliou o smoke E2E ponta a ponta.
-
-## Mapa da documentacao
-
-Indice executivo para avaliacao rapida:
-
-- Validacao e evidencias do MVP: [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md)
-- Estimativa de custos: [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md)
-- Monitoramento e observabilidade: [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md)
-- Seguranca de integracao: [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md)
-- Guia de avaliacao rapida: [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md)
-- Evidencias operacionais E2E: [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md)
-- Arquitetura alvo (MVP): [docs/ARQUITETURA-ALVO-MVP.md](docs/ARQUITETURA-ALVO-MVP.md)
-- Arquitetura de transicao: [docs/ARQUITETURA-DE-TRANSICAO.md](docs/ARQUITETURA-DE-TRANSICAO.md)
-- Diagramas rastreaveis: [docs/DIAGRAMAS-RASTREAVEIS.md](docs/DIAGRAMAS-RASTREAVEIS.md)
-- Metricas expostas para testes de carga: [docs/METRICAS-EXPOSTAS.md](docs/METRICAS-EXPOSTAS.md)
-- Relatorio de carga e resiliencia: [docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md](docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md)
-- Testes massivos com k6: [docs/TESTE-DE-CARGA.md](docs/TESTE-DE-CARGA.md)
-- CRP-023 (fila cresce e drena): [docs/crp/CRP-023-resiliencia-fila-cresce-e-drena.md](docs/crp/CRP-023-resiliencia-fila-cresce-e-drena.md)
-
-## Validacao de carga e resiliencia
-
-Relatorio tecnico-executivo para banca:
-
-- [docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md](docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md)
-
-## Diagramas rastreaveis
-
-Documentacao dos fluxos reais do MVP, vinculada a componentes e arquivos do codigo:
-
-- `docs/DIAGRAMAS-RASTREAVEIS.md`
-- `docs/diagrams/index.html`
-- `docs/diagrams/fluxo-registro-lancamento.mmd`
-- `docs/diagrams/fluxo-sincronizacao-consolidado.mmd`
-- `docs/diagrams/fluxo-consulta-dashboard.mmd`
-- `docs/diagrams/mapa-componentes-e-arquivos.mmd`
-
-## Execucao local do servico ja implementado
-
-O primeiro servico entregue neste repositorio e o `svc-lancamentos`, com:
-
-- endpoint `GET /health`;
-- endpoint `POST /api/auth/login`;
-- endpoints `GET/POST/PATCH /api/tipos-lancamento`;
-- endpoints `POST/GET /api/lancamentos`;
-- adapters in-memory para persistencia, auditoria e publicacao de evento;
-- contrato inicial do evento `LancamentoRegistrado`;
-- usuarios seed locais e JWT simples para preparar integracao futura com UI e E2E.
-
-Para executar localmente:
-
-```bash
-cd services/lancamentos
-pip install -e .[dev]
-uvicorn app.main:app --reload
-```
-
-Para rodar os testes unitarios:
-
-```bash
-cd services/lancamentos
-pytest
-```
-
-## Execucao local container-first
-
-Para subir a stack local do MVP:
+Na raiz do repositório:
 
 ```bash
 docker compose up --build
 ```
 
-Para bootstrap rapido dos dados seed:
+Serviços úteis (host): lançamentos `8000`, consolidado `8001`, UI `3102`, RabbitMQ management `15672`, Prometheus `9090`, Grafana `3001`.
+
+Dados seed e fluxo rápido:
 
 ```bash
 python scripts/bootstrap_local.py
-```
-
-Para smoke local do fluxo lancamento -> consolidado:
-
-```bash
 python scripts/smoke_local.py
 ```
 
-## Execucao local da UI integrada
+## Como rodar a UI fora do Compose (opcional)
 
-Para rodar a UI conectada aos servicos locais:
+Com os backends já no host:
 
 ```bash
 cd ui
 npm install
-set NEXT_PUBLIC_LANCAMENTOS_API_URL=http://127.0.0.1:8000
-set NEXT_PUBLIC_CONSOLIDADO_API_URL=http://127.0.0.1:8001
+```
+
+No Windows (PowerShell):
+
+```powershell
+$env:NEXT_PUBLIC_LANCAMENTOS_API_URL="http://127.0.0.1:8000"
+$env:NEXT_PUBLIC_CONSOLIDADO_API_URL="http://127.0.0.1:8001"
 npm run dev
 ```
 
-A UI consome rotas `app/api` do proprio Next, que fazem proxy para os servicos reais. Isso mantem o browser desacoplado de detalhes de CORS e preserva os contratos HTTP dos servicos.
+Em ambientes Unix:
 
-## Validacao automatizada do MVP
+```bash
+export NEXT_PUBLIC_LANCAMENTOS_API_URL=http://127.0.0.1:8000
+export NEXT_PUBLIC_CONSOLIDADO_API_URL=http://127.0.0.1:8001
+npm run dev
+```
 
-Testes principais executados no estado atual:
+## Como testar
+
+Na raiz do repositório (ajuste separadores se usar PowerShell apenas com `cd`):
 
 ```bash
 cd services/lancamentos && pytest
-cd services/consolidado && pytest
-cd ..\.. && pytest tests/integration/test_services.py
+cd ../consolidado && pytest
+cd ../.. && pytest tests/integration/test_services.py
 cd e2e && npx playwright test tests/smoke-ui.spec.ts
 ```
 
-Evidências operacionais multi-perfil (vídeo, trace, screenshots): ver [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md) e `cd e2e && npm run test:evidence`.
+Ou, a partir da raiz, comando único em Unix:
 
-Validação consolidada do MVP (escopo, matriz requisito -> evidência e limitações): ver [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md).
+```bash
+( cd services/lancamentos && pytest ) && ( cd services/consolidado && pytest ) && pytest tests/integration/test_services.py
+```
 
-Estimativa arquitetural de custos (local, MVP gerenciado e evolução imediata): ver [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md).
+Vitest (UI):
 
-Guia operacional de saúde, métricas e sinais mínimos: ver [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md).
+```bash
+cd ui && npm test
+```
 
-Guia de segurança de integração (auth, RBAC e riscos residuais): ver [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md).
+Evidências E2E (vídeo, trace, screenshots): [docs/EVIDENCIAS-OPERACIONAIS-E2E.md](docs/EVIDENCIAS-OPERACIONAIS-E2E.md) e, na pasta `e2e/`, `npm run test:evidence` quando configurado no `package.json`.
 
-Roteiro executivo para banca em poucos passos: ver [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md).
+## Diagramas
 
-## Regra de ouro para a banca
+Fluxos rastreáveis ao código: [docs/DIAGRAMAS-RASTREAVEIS.md](docs/DIAGRAMAS-RASTREAVEIS.md)
 
-Não vender o projeto como “plataforma enterprise multi-cloud completa”.
+- Fontes Mermaid: `docs/diagrams/*.mmd`
+- SVG estáveis: `docs/diagrams/rendered/*.svg`
+- Visualizador local: `docs/diagrams/index.html` (servir o repositório via HTTP, por exemplo `python -m http.server` na raiz)
 
-Vender como:
+## Documentação por tema
 
-> “Solução simples, desacoplada e evolutiva para fluxo de caixa multi-filial, com lançamento resiliente, consolidado assíncrono, rastreabilidade e espaço claro para transição e endurecimento arquitetural.”
+| Tema | Documento |
+|------|-----------|
+| Contexto do problema | [docs/CONTEXTO.md](docs/CONTEXTO.md) |
+| Modelagem | [docs/MODELAGEM-READEQUADA.md](docs/MODELAGEM-READEQUADA.md) |
+| Validação do MVP | [docs/VALIDACAO-E-EVIDENCIAS.md](docs/VALIDACAO-E-EVIDENCIAS.md) |
+| Segurança de integração | [docs/SEGURANCA-DE-INTEGRACAO.md](docs/SEGURANCA-DE-INTEGRACAO.md) |
+| Observabilidade operacional | [docs/MONITORAMENTO-E-OBSERVABILIDADE.md](docs/MONITORAMENTO-E-OBSERVABILIDADE.md) |
+| Carga e stack de métricas | [docs/MONITORAMENTO-CARGA.md](docs/MONITORAMENTO-CARGA.md), [docs/METRICAS-EXPOSTAS.md](docs/METRICAS-EXPOSTAS.md), [docs/KPIS-E-SLOS.md](docs/KPIS-E-SLOS.md) |
+| Testes k6 e roteiros | [docs/TESTE-DE-CARGA.md](docs/TESTE-DE-CARGA.md) |
+| Relatório de carga e resiliência | [docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md](docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md) |
+| Resumos numéricos de carga (curadoria) | [evidencias-carga/public/](evidencias-carga/public/) — ver [evidencias-carga/README.md](evidencias-carga/README.md) |
+| Custos | [docs/ESTIMATIVA-DE-CUSTOS.md](docs/ESTIMATIVA-DE-CUSTOS.md) |
+| Roteiro rápido para banca | [docs/GUIA-DE-AVALIACAO-RAPIDA.md](docs/GUIA-DE-AVALIACAO-RAPIDA.md) |
+| UI do MVP | [docs/UI-MVP.md](docs/UI-MVP.md) |
+| Pós-limpeza / publicação | [docs/VALIDACAO-POS-LIMPEZA.md](docs/VALIDACAO-POS-LIMPEZA.md), [docs/CHECKLIST-PUBLICACAO-GITHUB.md](docs/CHECKLIST-PUBLICACAO-GITHUB.md), [docs/RELATORIO-FINAL-PUBLICACAO.md](docs/RELATORIO-FINAL-PUBLICACAO.md) |
+
+## Estrutura do repositório
+
+```text
+repo/
+├── README.md
+├── docker-compose.yml
+├── docs/           # documentação e ADRs
+├── monitoring/     # Prometheus e Grafana (compose)
+├── scripts/        # bootstrap, smoke, evidências E2E
+├── load-tests/     # k6 e scripts PowerShell de coleta
+├── evidencias-carga/  # dumps locais (gitignore); versionados: README + public/
+├── services/
+│   ├── lancamentos/
+│   └── consolidado/
+├── tests/integration/
+├── ui/
+└── e2e/
+```
+
+## Mensagem para a banca
+
+Posicionar a entrega como solução **enxuta, desacoplada e evolutiva** para fluxo de caixa multi-filial — não como plataforma enterprise completa. Os limites conscientes do MVP e o caminho de transição estão documentados nos arquivos citados acima.

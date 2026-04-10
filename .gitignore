@@ -24,12 +24,16 @@ coverage/
 playwright-report/
 test-results/
 
-# CRP-010A — artefatos pesados de evidência E2E (manter e2e/artifacts/README.md versionado)
+# Artefatos pesados de evidência E2E (manter e2e/artifacts/README.md versionado)
 e2e/artifacts/playwright-output/
 e2e/artifacts/next-dev.log
-docs/diagrams/rendered-industrial/debug/
 load-tests/artifacts/
-evidencias-carga/
+
+# Dumps brutos de carga (timestamps, JSON k6, Prometheus, stats). Versionar só README e public/.
+evidencias-carga/**
+!evidencias-carga/README.md
+!evidencias-carga/public/
+!evidencias-carga/public/**
 
 .idea/
 .vscode/

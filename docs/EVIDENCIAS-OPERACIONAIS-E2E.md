@@ -1,4 +1,4 @@
-# Evidências operacionais E2E (CRP-010A)
+# Evidências operacionais E2E
 
 Suíte Playwright/Chromium que gera **evidências reproduzíveis** do MVP multi-perfil (operador, supervisor, dono), com vídeo, trace e screenshots em marcos do fluxo.
 

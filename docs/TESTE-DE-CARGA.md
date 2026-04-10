@@ -10,7 +10,7 @@ Executar cenarios massivos reproduziveis com coleta automatizada de evidencias p
 - `load-tests/consolidado-read.js`
 - `load-tests/resilience-consolidado-down.js`
 - `load-tests/run-load-tests.ps1`
-- `load-tests/run-queue-backlog-evidence.ps1` (CRP-023 — fila cresce e drena)
+- `load-tests/run-queue-backlog-evidence.ps1` (cenário fila RabbitMQ: cresce e drena)
 
 ## Cenarios
 
@@ -21,7 +21,7 @@ Executar cenarios massivos reproduziveis com coleta automatizada de evidencias p
 3. Resiliencia (`resilience-consolidado-down.js`)
    - queda do `svc-consolidado` durante escrita no `svc-lancamentos` e religamento.
 
-4. Resiliencia com evidencia de backlog no RabbitMQ (CRP-023)
+4. Resiliencia com evidencia de backlog no RabbitMQ (fila cresce e drena)
    - parada do `svc-consolidado` + escrita autenticada (k6 em container) para crescer `messages_ready`
    - retorno do `svc-consolidado` com `APP_CONSUMER_DELAY_MS` (represar consumo) e `APP_CONSUMER_PREFETCH` (vazao)
    - remocao do delay + espera ate drenar (amostragem via API de management do RabbitMQ + `query_range` no Prometheus quando disponivel)
@@ -32,7 +32,7 @@ Pre-requisitos:
 
 - Docker Desktop ativo
 - k6 instalado e no PATH
-- stack de observabilidade do CRP-019 disponivel no compose
+- stack de observabilidade (Prometheus, Grafana, exporters) disponivel no compose
 
 Comando:
 
@@ -40,7 +40,7 @@ Comando:
 .\load-tests\run-load-tests.ps1
 ```
 
-### CRP-023 — evidencia de fila (recomendado para banca)
+### Cenario de fila — evidencia de backlog (recomendado para banca)
 
 Pre-requisitos:
 
@@ -62,12 +62,10 @@ docker compose exec -T rabbitmq rabbitmqctl purge_queue -p / lancamentos.registr
   -DrainTargetMessages 5
 ```
 
-Artefatos (local, fora do git — ver `.gitignore`):
+Artefatos (local — dumps **nao** versionados; ver `evidencias-carga/README.md` e `.gitignore`):
 
-- `evidencias-carga/backlog-<timestamp>/k6/*.json`
-- `evidencias-carga/backlog-<timestamp>/prometheus/*.json` (+ `queue-depth-poll.jsonl`)
-- `evidencias-carga/backlog-<timestamp>/logs/*.log`
-- `evidencias-carga/backlog-<timestamp>/run-metadata.json`
+- sob `evidencias-carga/`, pastas com timestamp criadas pelo script (k6, Prometheus, logs, `run-metadata.json`, etc.);
+- resumos aceitos no remoto apenas em `evidencias-carga/public/`.
 
 ## Artefatos gerados
 
@@ -81,5 +79,5 @@ Em `load-tests/artifacts/`:
 ## Observacoes importantes
 
 - Este fluxo nao forja resultados: os dados saem dos cenarios executados.
-- Artefatos pesados ficam fora do versionamento.
+- Artefatos pesados ficam fora do versionamento; a entrega publica apoia-se em `docs/RELATORIO-DE-CARGA-E-RESILIENCIA.md` e em `evidencias-carga/public/`.
 - O cenario de leitura massiva e o primeiro candidato para validacao do requisito de 50 RPS.

@@ -1,4 +1,4 @@
-# Artefatos de evidência E2E (CRP-010A)
+# Artefatos de evidência E2E
 
 Este diretório documenta onde ficam os **artefatos gerados** pela suíte Playwright de evidências operacionais. Os arquivos pesados **não** devem ser versionados no Git.
 
