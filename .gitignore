@@ -16,6 +16,8 @@ __pycache__/
 node_modules/
 .next/
 ui/next-runtime/
+.next-runtime/
+next-runtime/
 dist/
 coverage/
 
@@ -25,6 +27,7 @@ test-results/
 # CRP-010A — artefatos pesados de evidência E2E (manter e2e/artifacts/README.md versionado)
 e2e/artifacts/playwright-output/
 e2e/artifacts/next-dev.log
+docs/diagrams/rendered-industrial/debug/
 
 .idea/
 .vscode/
